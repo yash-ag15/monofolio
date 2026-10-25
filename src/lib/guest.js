@@ -2,6 +2,7 @@
 // localStorage holds about 5 MB per site; if a save doesn't fit (large photos, many resumes) we say so in the
 // sidebar instead of failing silently. Signing in moves this work into the account (see Root.jsx).
 import { useEffect, useState } from 'react';
+import { navigate } from '../app/router.js';
 
 const KEY = 'monofolio:guest';
 
@@ -57,7 +58,7 @@ export function requestGuestSync() {
   } catch {
     /* ignore */
   }
-  window.location.hash = '/signin';
+  navigate('signin');
 }
 export function takeGuestSyncRequest() {
   try {

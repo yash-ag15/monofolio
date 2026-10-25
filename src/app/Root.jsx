@@ -4,6 +4,7 @@ import Auth from '../views/Auth.jsx';
 import Landing from '../views/Landing.jsx';
 import { StoreProvider, isBlankProfile } from './store.jsx';
 import { NAV } from './nav.js';
+import { currentRoute, navigate, onNavigate } from './router.js';
 import { ToastProvider } from '../components/ui.jsx';
 import { AccountProvider, fetchMe, loadUserState, saveUserState, signOut } from '../lib/account.jsx';
 import { clearGuestState, loadGuestState, saveGuestState, takeGuestSyncRequest } from '../lib/guest.js';
@@ -18,10 +19,12 @@ try {
   document.documentElement.dataset.theme = 'dark';
 }
 
-const AUTH_ROUTE = /^#\/?(signin|signup)/;
-const APP_ROUTE = new RegExp(`^#/?(${NAV.flatMap((g) => g.items.map((i) => i.id)).join('|')})\\b`);
-// signed out: the sign-in form for #/signin and #/signup, the app (as a guest) for its pages, the landing page otherwise
-const outPage = () => (AUTH_ROUTE.test(window.location.hash) ? 'auth' : APP_ROUTE.test(window.location.hash) ? 'app' : 'landing');
+const APP_ROUTES = new Set(NAV.flatMap((g) => g.items.map((i) => i.id)));
+// signed out: the sign-in form for /signin and /signup, the app (as a guest) for its screens, the landing page otherwise
+const outPage = () => {
+  const r = currentRoute();
+  return r === 'signin' || r === 'signup' ? 'auth' : APP_ROUTES.has(r) ? 'app' : 'landing';
+};
 
 // anything a guest would be sorry to lose
 const hasWork = (s) => !!s && (!isBlankProfile(s.profile) || (s.resumes || []).some((r) => !isBlankResume(r.data)) || !!s.code?.html || (s.coverLetters || []).some((l) => (l.text || '').trim()));
@@ -37,8 +40,7 @@ export default function Root() {
       if (page !== 'auth') takeGuestSyncRequest(); // left the sign-in page without signing in — a later plain sign-in won't sync
       setOut(page);
     };
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return onNavigate(on);
   }, []);
 
   const latestGuest = useRef(null); // the guest's newest state, so leaving for the sign-in page and coming back keeps it
@@ -64,7 +66,7 @@ export default function Root() {
         }
         identify(user);
         setSession({ phase: 'in', user, initial, conflict, rev: 0 });
-        if (outPage() !== 'app') window.location.hash = '/dashboard';
+        if (outPage() !== 'app') navigate('dashboard', { replace: true });
       } catch {
         await asGuest();
       }
@@ -95,7 +97,7 @@ export default function Root() {
       signOut: async () => {
         await signOut(user);
         resetAnalytics();
-        window.location.hash = '/';
+        navigate('/');
         await asGuest();
       },
     }),
@@ -123,7 +125,7 @@ export default function Root() {
             <button className="btn" onClick={boot}>
               Try again
             </button>
-            <button className="btn secondary" onClick={() => ((window.location.hash = '/dashboard'), asGuest())}>
+            <button className="btn secondary" onClick={() => (navigate('dashboard'), asGuest())}>
               Continue without an account
             </button>
           </div>
@@ -140,7 +142,7 @@ export default function Root() {
   };
 
   if (session.phase === 'out' && out === 'auth') return <Auth onSignedIn={enter} />;
-  if (session.phase === 'out' && out === 'landing') return <Landing onStart={() => (track('started_building'), (window.location.hash = '/dashboard'))} />;
+  if (session.phase === 'out' && out === 'landing') return <Landing onStart={() => (track('started_building'), navigate('dashboard'))} />;
   return (
     <AccountProvider value={account}>
       <StoreProvider key={user ? `${user.id}:${session.rev}` : 'guest'} initial={user ? session.initial : latestGuest.current} onSave={onSave}>

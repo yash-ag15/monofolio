@@ -13,6 +13,7 @@ import Cover from '../views/Cover.jsx';
 import Card from '../views/Card.jsx';
 import { useAutoSync } from '../lib/github.js';
 import { NAV } from './nav.js';
+import { currentRoute, navigate, onNavigate } from './router.js';
 import { useAccount, useSyncStatus } from '../lib/account.jsx';
 import { requestGuestSync, useGuestStatus } from '../lib/guest.js';
 import { setPersonInfo } from '../lib/analytics.js';
@@ -60,20 +61,17 @@ function GuestIntro() {
   );
 }
 
-function useHashRoute() {
-  const read = () => (window.location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
+// the screen comes from the address: /resume → Resume (src/app/router.js)
+function useRoute() {
+  const read = () => currentRoute() || 'dashboard';
   const [route, setRoute] = useState(read);
-  useEffect(() => {
-    const on = () => setRoute(read());
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
-  }, []);
-  return [route, (r) => (window.location.hash = `/${r}`)];
+  useEffect(() => onNavigate(() => setRoute(read())), []);
+  return [route, navigate];
 }
 
 export default function App() {
   const { state, dispatch } = useStore();
-  const [route, go] = useHashRoute();
+  const [route, go] = useRoute();
   const [menu, setMenu] = useState(false);
   const { user, signOut } = useAccount();
   const sync = useSyncStatus();
@@ -88,6 +86,9 @@ export default function App() {
   useAutoSync();
 
   const current = ALL.find((i) => i.id === route) || ALL[0];
+  useEffect(() => {
+    document.title = `${current.label} — Monofolio`;
+  }, [current.label]);
   let page;
   switch (current.id) {
     case 'profile':

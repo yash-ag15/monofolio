@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, Seg } from './ui.jsx';
 import { aiStatus, getOwnKey, loadAiStatus, onAiStatus, setOwnKey } from '../lib/ai.js';
+import { linkTo, navigate } from '../app/router.js';
 import { PROVIDERS, detectProvider, listModels, pickModel } from '../lib/ai-providers.js';
 import { cancelBuild, clearBuild, getBuild, startBuild, subscribeBuild } from '../lib/ai-builder.js';
 import { aiReview } from '../resume/ai-review.js';
@@ -202,7 +203,7 @@ export function AiSetup() {
       <AiKeyForm />
       {s?.serverEnabled && !s.signedIn && (
         <p>
-          No key? <a href="#/signin">Sign in</a> to use Monofolio’s built-in AI (with a daily limit).
+          No key? <a href="/signin" onClick={linkTo}>Sign in</a> to use Monofolio’s built-in AI (with a daily limit).
         </p>
       )}
       {process.env.NODE_ENV !== 'production' && !s?.serverEnabled && (
@@ -421,7 +422,7 @@ export function AiComposer({ profile, blankProfile, code, dispatch, toast, compa
     if (!canSend) return;
     if (blankProfile) {
       toast('Add your details in Dev Identity first — AI builds your portfolio from them');
-      window.location.hash = '/profile';
+      navigate('profile');
       return;
     }
     const edit = mode === 'edit' && canEdit;

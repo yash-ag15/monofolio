@@ -183,7 +183,7 @@ export function createAuth(env = process.env) {
 
   // ---------- Google ----------
   const googleStart = (req, res) => {
-    if (!google) return redirect(res, '/#/signin?error=google-off');
+    if (!google) return redirect(res, '/signin?error=google-off');
     const state = crypto.randomBytes(16).toString('base64url');
     setCookie(req, res, STATE_COOKIE, sign(state), 600);
     const q = new URLSearchParams({
@@ -199,12 +199,12 @@ export function createAuth(env = process.env) {
   const googleBack = async (req, res, url) => {
     const fail = (why) => {
       console.warn('[auth] Google sign-in failed:', why);
-      redirect(res, '/#/signin?error=google');
+      redirect(res, '/signin?error=google');
     };
     const q = url.searchParams;
     const expected = unsign(cookies(req)[STATE_COOKIE]);
     setCookie(req, res, STATE_COOKIE, '', 0);
-    if (q.get('error')) return redirect(res, '/#/signin');
+    if (q.get('error')) return redirect(res, '/signin');
     if (!google || !q.get('code') || !expected || expected !== q.get('state')) return fail('state mismatch');
     try {
       const r = await fetch('https://oauth2.googleapis.com/token', {
@@ -232,7 +232,7 @@ export function createAuth(env = process.env) {
       }
       await db.recordLogin(u.id, 'google');
       startSession(req, res, u);
-      redirect(res, '/#/dashboard');
+      redirect(res, '/dashboard');
     } catch (e) {
       fail(e.message);
     }

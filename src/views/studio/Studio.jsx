@@ -1,6 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { COLOR_KEYS, DEFAULT_DESIGN, SECTION_LABELS, isBlankProfile, previewProfile, useStore, withFreshLook } from '../../app/store.jsx';
 import { Icon, Seg, Switch, downloadFile, useToast } from '../../components/ui.jsx';
+import { currentQuery } from '../../app/router.js';
 import { CURSORS, FONT_PAIRS, SCENES, fontStack, THEMES, THEME_CATEGORIES, hashString, renderPortfolio, scenePoster, signatureSvg, slugName } from '../../portfolio/render.js';
 import { fingerprint, uniquenessScore } from '../../portfolio/uniqueness.js';
 import ColorsPanel from './ColorsPanel.jsx';
@@ -143,14 +144,14 @@ export default function Studio({ go }) {
   // the preview fills what you haven't added yet with the sample, so each detail you add replaces just its own part
   const shown = useMemo(() => profileWithExamples(state.profile), [state.profile]);
   const [tab, setTab] = useState(() => {
-    const t = new URLSearchParams(window.location.hash.split('?')[1] || '').get('tab');
+    const t = currentQuery().get('tab');
     if (t === 'inspire' || t === 'brief') return 'code'; // merged into the AI tab
     return TOOLS.some((x) => x.id === t) ? t : 'themes';
   });
   const [cat, setCat] = useState('All');
   const [keepColors, setKeepColors] = useState(false);
   const [device, setDevice] = useState('desktop');
-  const [full, setFull] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] || '').get('full') === '1');
+  const [full, setFull] = useState(() => currentQuery().get('full') === '1');
   const [codeFull, setCodeFull] = useState(false); // code editor + live preview filling the screen
   const [dragKey, setDragKey] = useState(null);
   const [replay, setReplay] = useState(0);

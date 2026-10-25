@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '../components/ui.jsx';
 import { signIn, signUp } from '../lib/account.jsx';
+import { currentQuery, currentRoute, linkTo, navigate, onNavigate } from '../app/router.js';
 import { HeroStage } from './Landing.jsx';
 import { LogoMark } from '../components/Logo.jsx';
 
@@ -9,7 +10,7 @@ const GOOGLE_ERRORS = {
   'google-off': 'Google sign-in isn’t available yet — please use your email for now.',
 };
 
-const modeFromHash = () => (/^#\/?signup/.test(window.location.hash) ? 'signup' : 'signin');
+const modeFromPath = () => (currentRoute() === 'signup' ? 'signup' : 'signin');
 
 // 0–4: length, letters + numbers, mixed case, symbol
 function strength(pw) {
@@ -49,23 +50,21 @@ function Field({ icon, label, children, aside }) {
 }
 
 export default function Auth({ onSignedIn }) {
-  const [mode, setMode] = useState(modeFromHash);
+  const [mode, setMode] = useState(modeFromPath);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
   const [caps, setCaps] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState(() => GOOGLE_ERRORS[new URLSearchParams(window.location.hash.split('?')[1] || '').get('error')] || '');
+  const [error, setError] = useState(() => GOOGLE_ERRORS[currentQuery().get('error')] || '');
   const [shake, setShake] = useState(0);
   const firstRef = useRef(null);
   const signup = mode === 'signup';
   const pw = strength(password);
 
   useEffect(() => {
-    const on = () => setMode(modeFromHash());
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    return onNavigate(() => setMode(modeFromPath()));
   }, []);
   useEffect(() => {
     firstRef.current?.focus();
@@ -74,7 +73,7 @@ export default function Auth({ onSignedIn }) {
   const switchTo = (m) => {
     if (m === mode) return;
     setError('');
-    window.location.hash = m === 'signup' ? '/signup' : '/signin';
+    navigate(m === 'signup' ? 'signup' : 'signin', { replace: true });
   };
   const fail = (msg) => {
     setError(msg);
@@ -91,8 +90,7 @@ export default function Auth({ onSignedIn }) {
     setBusy(true);
     try {
       const { user } = signup ? await signUp(name.trim(), email.trim(), password) : await signIn(email.trim(), password);
-      window.location.hash = '/dashboard';
-      onSignedIn(user);
+      onSignedIn(user); // Root opens the dashboard once the account is loaded
     } catch (err) {
       fail(err.message || 'Something went wrong — please try again.');
       setBusy(false);
@@ -103,7 +101,7 @@ export default function Auth({ onSignedIn }) {
   return (
     <div className="au">
       <aside className="au-side">
-        <a className="logo au-logo" href="#/">
+        <a className="logo au-logo" href="/" onClick={linkTo}>
           <LogoMark />
           Monofolio
         </a>
@@ -122,11 +120,11 @@ export default function Auth({ onSignedIn }) {
 
       <main className="au-main">
         <div className="au-top">
-          <a className="logo au-mobile-logo" href="#/">
+          <a className="logo au-mobile-logo" href="/" onClick={linkTo}>
             <LogoMark />
             Monofolio
           </a>
-          <a className="au-back" href="#/">
+          <a className="au-back" href="/" onClick={linkTo}>
             <Icon name="chevron" size={13} /> Back to home
           </a>
         </div>
@@ -193,7 +191,7 @@ export default function Auth({ onSignedIn }) {
 
           <p className="au-note">Your profile and work are private to your account.</p>
           <p className="au-note">
-            <a href="#/dashboard">Continue without an account</a> — your work is saved in this browser.
+            <a href="/dashboard" onClick={linkTo}>Continue without an account</a> — your work is saved in this browser.
           </p>
         </div>
       </main>

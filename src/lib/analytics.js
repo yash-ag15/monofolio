@@ -4,6 +4,8 @@
 // just the named events below and which page of the app is open.
 // Turn on "Discard client IP data" in the PostHog project settings as well.
 
+import { currentRoute, onNavigate } from '../app/router.js';
+
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 // events go to /ingest on our own domain (rewritten to PostHog in next.config.mjs) so ad blockers don't drop them
 const UI_HOST = (process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com').includes('eu.') ? 'https://eu.posthog.com' : 'https://us.posthog.com';
@@ -49,7 +51,7 @@ const run = (fn) => {
 };
 
 // which screen is open: "/resume", "/studio"… — never query strings or anything typed
-const screen = () => `/${(window.location.hash.replace(/^#\/?/, '').split(/[?/]/)[0] || '')}`;
+const screen = () => `/${currentRoute()}`;
 
 /** A named event with a few plain properties (counts, template ids — never resume or profile text). */
 export const track = (event, props) => run((p) => p.capture(event, props));
@@ -76,5 +78,5 @@ export const resetAnalytics = () => {
 if (KEY && typeof window !== 'undefined') {
   const page = () => run((p) => p.capture('$pageview', { $current_url: `${window.location.origin}${screen()}`, screen: screen() }));
   page();
-  window.addEventListener('hashchange', page);
+  onNavigate(page);
 }

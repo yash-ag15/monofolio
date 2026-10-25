@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/ui.jsx';
 import { Thumb } from '../components/Thumb.jsx';
+import { navigate } from '../app/router.js';
 import { DEFAULT_DESIGN, sampleProfile, withFreshLook } from '../app/store.jsx';
 import { THEMES, renderPortfolio } from '../portfolio/render.js';
 import { RESUME_TEMPLATES } from '../resume/templates.js';
@@ -625,14 +626,14 @@ function Reveal({ children, className = '', as: Tag = 'section', ...rest }) {
 
 // onStart opens the app straight away — no account needed (work is saved in the browser until they sign in)
 export default function Landing({ onStart }) {
-  const go = (r) => (window.location.hash = `/${r}`);
+  const go = (r) => navigate(r);
   const jump = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   const top = () => document.querySelector('.lp')?.scrollTo({ top: 0, behavior: 'smooth' });
 
   return (
     <div className="lp">
       <header className="lp-nav">
-        <a className="logo" href="#/" onClick={(e) => (e.preventDefault(), top())}>
+        <a className="logo" href="/" onClick={(e) => (e.preventDefault(), top())}>
           <LogoMark />
           Monofolio
         </a>

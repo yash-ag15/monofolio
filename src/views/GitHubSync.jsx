@@ -211,7 +211,7 @@ export default function GitHubSync({ go }) {
       {!gh.repos.length && !loading && (
         <div className="empty">
           Connect your GitHub to import projects. You can also add projects manually in{' '}
-          <a href="#/profile" onClick={() => go('profile')}>
+          <a href="/profile" onClick={(e) => (e.preventDefault(), go('profile'))}>
             Dev Identity
           </a>
           .
