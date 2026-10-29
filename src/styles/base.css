@@ -261,7 +261,7 @@ button.ai-badge { background: none; cursor: pointer; font-family: inherit; }
 
 /* ---------- Boot / loading ---------- */
 .boot { min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); }
-.boot:empty::after { content: ''; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--fg); animation: boot-spin 0.8s linear infinite; }
+.boot:empty::after, .boot:has(> .seo-copy:only-child)::after { content: ''; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--fg); animation: boot-spin 0.8s linear infinite; }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 .boot-msg { text-align: center; display: grid; gap: 8px; justify-items: center; }
 .boot-msg p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
@@ -285,3 +285,5 @@ button.ai-badge { background: none; cursor: pointer; font-family: inherit; }
 .sample-strip b { color: var(--fg); }
 .sample-strip svg { flex: none; }
 .dash-sample { margin-left: 8px; vertical-align: middle; font-weight: 500; }
+/* the landing page's text in the server HTML (pages/[[...slug]].jsx) — for crawlers and screen readers, not drawn */
+.seo-copy { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

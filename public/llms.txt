@@ -1,0 +1,23 @@
+# Monofolio
+
+> Monofolio (https://monofolio.in) is a free portfolio website and resume builder for college students and developers. You fill in one profile and it makes your portfolio website, an ATS-friendly resume, cover letters, a GitHub profile README and a shareable dev card — with AI that builds the look you describe. No sign-up needed.
+
+## Tools
+
+- Portfolio website builder: dozens of themes (minimal, editorial, retro OS, 3D, brutalist and more), or describe a look / drop a screenshot and AI writes the code. Download one index.html and host it free on GitHub Pages, Netlify or Vercel.
+- Resume & CV builder: one-page, ATS-friendly templates filled in from your profile; export as PDF. Import an existing PDF, Word or text resume.
+- ATS resume checker: shows what an applicant tracking system reads from your resume and what to fix.
+- Resume tailoring: paste a job post, close keyword gaps, get AI-suggested bullet points.
+- Cover letter generator: a personal letter per company, written from your real projects.
+- GitHub profile README generator: badges, stats, contribution snake and more.
+- Developer card: a shareable card with a QR code to your portfolio.
+
+## Good to know
+
+- Free: every tool works without an account. Sign in with Google or email to back up and sync across devices.
+- No coding needed: fill in a form and pick a theme; developers can edit the generated HTML or ask AI to change it.
+- Privacy: without an account your work stays in your browser. Your own AI API key (Claude, OpenAI, Gemini, Grok, Groq, OpenRouter) never reaches Monofolio's servers.
+
+## Links
+
+- Start building: https://monofolio.in/
