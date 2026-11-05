@@ -2,15 +2,17 @@ import Head from 'next/head';
 import dynamic from 'next/dynamic';
 import { NAV } from '../src/app/nav.js';
 import { FAQ } from '../src/content/faq.js';
+import Landing from '../src/views/Landing.jsx';
+import { navigate } from '../src/app/router.js';
 
 // One page serves every address — / (landing), /signin, /signup and each app screen (/dashboard, /resume …).
 // The app runs in the browser (localStorage, iframes, canvas), so it is loaded on the client only, and it switches
 // screens itself without page loads (src/app/router.js). Unknown addresses get a real 404.
 const Root = dynamic(() => import('../src/app/Root.jsx'), { ssr: false, loading: () => <div className="boot" aria-label="Loading" /> });
-// The landing page's words, in the HTML itself — search engines and AI crawlers (GPTBot, ClaudeBot, PerplexityBot …)
-// mostly don't run JavaScript, so without this they'd see an empty page. Same copy as the landing page, read by
-// crawlers and screen readers while the spinner shows; the app replaces it once it loads.
-const LandingRoot = dynamic(() => import('../src/app/Root.jsx'), { ssr: false, loading: () => <div className="boot" aria-label="Loading"><LandingCopy /></div> });
+// The landing page itself is rendered into the HTML — search engines and AI crawlers (Bingbot, GPTBot, ClaudeBot,
+// PerplexityBot …) often don't run JavaScript, so they read the same visible page (and <h1>) people see. It stays on
+// screen while the app loads; Root keeps showing it until it knows whether the visitor is signed in.
+const LandingRoot = dynamic(() => import('../src/app/Root.jsx'), { ssr: false, loading: () => <Landing onStart={() => navigate('dashboard')} /> });
 
 const SCREENS = Object.fromEntries(NAV.flatMap((g) => g.items.map((i) => [i.id, i.label])));
 const PAGES = { '': '', signin: 'Sign in', signup: 'Create account', ...SCREENS };
@@ -48,48 +50,6 @@ const LD = {
     },
   ],
 };
-
-const TOOLS = [
-  ['Portfolio website builder', 'Fill in your profile once, pick from dozens of themes or describe the look you want, and AI builds it. Download a single index.html and host it free on GitHub Pages, Netlify or Vercel.'],
-  ['Resume & CV builder', 'One-page, ATS-friendly resume templates, filled in from your profile. Export as PDF.'],
-  ['ATS resume checker', 'See your resume as hiring software reads it — with the fixes that matter most.'],
-  ['Resume tailoring', 'Paste a job post, close the keyword gaps, and let AI suggest bullet points.'],
-  ['Cover letter generator', 'A personal letter for each company, written from your real projects.'],
-  ['GitHub profile README generator', 'Profile READMEs from clean to wild — badges, stats, the contribution snake.'],
-  ['Developer card', 'A shareable card with a QR code to your portfolio, for LinkedIn and events.'],
-];
-
-function LandingCopy() {
-  return (
-    <div className="seo-copy">
-      <h1>Monofolio — free portfolio website and resume builder</h1>
-      <p>
-        Monofolio turns one profile into your portfolio website, an ATS-ready resume, cover letters, a GitHub README and a shareable dev card — with AI that builds the look you describe. Free, made for college students and developers, no sign-up needed.
-      </p>
-      <h2>Everything you need to apply</h2>
-      <ul>
-        {TOOLS.map(([t, d]) => (
-          <li key={t}>
-            <strong>{t}:</strong> {d}
-          </li>
-        ))}
-      </ul>
-      <h2>How it works</h2>
-      <ol>
-        <li>Fill in your Dev Identity — name, skills, projects, education — once. Or import your old resume PDF.</li>
-        <li>Pick a look — choose a theme, tweak colours, fonts, 3D and motion, or tell AI what you want.</li>
-        <li>Download and apply — your site as one index.html, your resume as PDF, plus a README and a dev card.</li>
-      </ol>
-      <h2>Questions, answered</h2>
-      {FAQ.map(([q, a]) => (
-        <div key={q}>
-          <h3>{q}</h3>
-          <p>{a}</p>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function Page({ route }) {
   return (

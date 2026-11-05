@@ -114,7 +114,9 @@ export default function Root() {
     [user]
   );
 
-  if (session.phase === 'loading') return <div className="boot" aria-label="Loading" />;
+  const startBuilding = () => (track('started_building'), navigate('dashboard'));
+  // on "/" keep the landing page (already in the HTML) on screen while we check for a signed-in user
+  if (session.phase === 'loading') return out === 'landing' ? <Landing onStart={startBuilding} /> : <div className="boot" aria-label="Loading" />;
   if (session.phase === 'error')
     return (
       <div className="boot">
@@ -142,7 +144,7 @@ export default function Root() {
   };
 
   if (session.phase === 'out' && out === 'auth') return <Auth onSignedIn={enter} />;
-  if (session.phase === 'out' && out === 'landing') return <Landing onStart={() => (track('started_building'), navigate('dashboard'))} />;
+  if (session.phase === 'out' && out === 'landing') return <Landing onStart={startBuilding} />;
   return (
     <AccountProvider value={account}>
       <StoreProvider key={user ? `${user.id}:${session.rev}` : 'guest'} initial={user ? session.initial : latestGuest.current} onSave={onSave}>
